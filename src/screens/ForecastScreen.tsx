@@ -1,0 +1,159 @@
+import { SafeAreaView } from "react-native-safe-area-context"
+import { View, Text, ActivityIndicator, Image, FlatList, StyleSheet, RefreshControl } from "react-native"
+import { useState, useEffect } from "react"
+import { getForecast } from "../services/api"
+import { ForecastData, ForecastItem } from "../types/weather"
+import { formatDate, formatHour, groupByDay } from "../utils/formatters"
+import SearchBar from "../components/SearchBar"
+import { useCity } from "../context/CityContext"
+
+export default function ForecastScreen() {
+    const { city, locationReady } = useCity()
+    const [data, setData] = useState<ForecastData | null>(null)
+    const [loading, setLoading] = useState(true)
+    const [refreshing, setRefreshing] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        if (locationReady) fetchForecast()
+    }, [city, locationReady])
+
+    async function fetchForecast() {
+        setLoading(true)
+        setError(null)
+        try {
+            const result = await getForecast(city)
+            setData(result)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Unknown error')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    async function onRefresh() {
+        setRefreshing(true)
+        setError(null)
+        try {
+            const result = await getForecast(city)
+            setData(result)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Unknown error')
+        } finally {
+            setRefreshing(false)
+        }
+    }
+
+    if (loading) {
+        return (
+            <SafeAreaView>
+                <ActivityIndicator size="large" color="#1e90ff" />
+            </SafeAreaView>
+        )
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.centered}>
+                <Text style={styles.error}>{error}</Text>
+            </SafeAreaView>
+        )
+    }
+
+    const grouped = groupByDay(data?.list ?? [])
+    const days = Object.keys(grouped)
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <SearchBar />
+            <FlatList
+                data={days}
+                keyExtractor={(date) => date}
+                showsVerticalScrollIndicator={false}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#1e90ff']} />}
+                renderItem={({ item: date }) => (
+                    <View style={styles.dayContainer}>
+                        <Text style={styles.dayTitle}>{formatDate(date)}</Text>
+                        {grouped[date].map((item: ForecastItem) => (
+                            <View key={item.dt} style={styles.row}>
+                                <Text style={styles.hour}>{formatHour(item.dt_txt)}</Text>
+                                <Image
+                                    source={{ uri: `https://openweathermap.org/img/wn/${item.weather[0].icon}.png` }}
+                                    style={styles.icon}
+                                />
+                                <Text style={styles.temp}>{Math.round(item.main.temp)}°C</Text>
+                                <Text style={styles.detail}>{item.weather[0].description}</Text>
+                                <Text style={styles.detail}>{item.wind.speed} m/s</Text>
+                                {item.rain && <Text style={styles.rain}>Rain: {item.rain['3h']} mm</Text>}
+                            </View>
+                        ))}
+                    </View>
+                )}
+            />
+        </SafeAreaView>
+    )
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#f0f8ff',
+    },
+    centered: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#f0f8ff',
+    },
+    dayContainer: {
+        backgroundColor: '#fff',
+        borderRadius: 12,
+        padding: 16,
+        marginHorizontal: 16,
+        marginVertical: 12,
+        marginTop: 8,
+    },
+    dayTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#1a1a2e',
+        marginBottom: 10,
+        textTransform: 'capitalize',
+    },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 6,
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f4f8',
+    },
+    hour: {
+        width: 45,
+        fontSize: 14,
+        color: '#555',
+    },
+    icon: {
+        width: 36,
+        height: 36,
+        color: '#555',
+    },
+    temp: {
+        width: 55,
+        fontSize: 14,
+        fontWeight: 'bold',
+        color: '#1e90ff',
+    },
+    detail: {
+        fontSize: 13,
+        color: '#555',
+        marginRight: 8,
+    },
+    rain: {
+        fontSize: 13,
+        color: '#1e90ff',
+    },
+    error: {
+        color: 'red',
+        fontSize: 16,
+    },
+})
