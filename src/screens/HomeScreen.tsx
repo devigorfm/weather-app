@@ -87,7 +87,7 @@ export default function HomeScreen() {
         </View>
 
         <View style={globalStyles.card}>
-          <Text style={globalStyles.cardTitle}>Details</Text>
+          <Text style={globalStyles.cardTitle}>Weather Details</Text>
           <Text style={globalStyles.detail}>Humidity: {data?.main.humidity}%</Text>
           <Text style={globalStyles.detail}>Pressure: {data?.main.pressure} hPa</Text>
           <Text style={globalStyles.detail}>Visibility: {(data?.visibility ?? 0) / 1000} km</Text>
@@ -97,13 +97,13 @@ export default function HomeScreen() {
         </View>
 
         <View style={globalStyles.card}>
-          <Text style={globalStyles.cardTitle}>Wind</Text>
+          <Text style={globalStyles.cardTitle}>Wind Details</Text>
           <Text style={globalStyles.detail}>Speed: {data?.wind.speed} m/s</Text>
           <Text style={globalStyles.detail}>Direction: {formatWindDirection(data?.wind.deg ?? 0)}</Text>
         </View>
 
         <View style={globalStyles.card}>
-          <Text style={globalStyles.cardTitle}>Sun</Text>
+          <Text style={globalStyles.cardTitle}>Sun Details</Text>
           <Text style={globalStyles.detail}>Sunrise: {formatTimestamp(data?.sys.sunrise ?? 0, data?.timezone ?? 0)}</Text>
           <Text style={globalStyles.detail}>Sunset: {formatTimestamp(data?.sys.sunset ?? 0, data?.timezone ?? 0)}</Text>
           <Text style={globalStyles.detail}>Updated: {formatTimestamp(data?.dt ?? 0, data?.timezone ?? 0)}</Text>

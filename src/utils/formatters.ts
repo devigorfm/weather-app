@@ -1,4 +1,5 @@
 import { ForecastItem } from "../types/weather"
+import * as Localization from 'expo-localization'
 
 export function formatTimestamp(timestamp: number, timezone: number): string {
     const date = new Date((timestamp + timezone) * 1000)
@@ -15,7 +16,8 @@ export function formatWindDirection(deg: number): string {
 
 export function formatDate(dt_txt: string): string {
     const date = new Date(dt_txt)
-    return date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+    const locale = Localization.getLocales()[0]?.languageTag ?? 'en-US'
+    return date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 export function formatHour(dt_txt: string): string {
