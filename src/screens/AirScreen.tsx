@@ -1,11 +1,13 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, ActivityIndicator, ScrollView, StyleSheet, RefreshControl } from "react-native";
-import { useEffect, useState } from "react";
-import { getAirPollution, getCurrentWeather } from "../services/api";
-import { AirPollutionData, WeatherData } from "../types/weather";
-import { formatAqi, formatTimestamp } from "../utils/formatters";
-import SearchBar from "../components/SearchBar";
-import { useCity } from "../context/CityContext";
+import { SafeAreaView } from "react-native-safe-area-context"
+import { View, Text, ActivityIndicator, ScrollView, StyleSheet, RefreshControl } from "react-native"
+import { useEffect, useState } from "react"
+import { getAirPollution, getCurrentWeather } from "../services/api"
+import { AirPollutionData, WeatherData } from "../types/weather"
+import { formatAqi, formatTimestamp } from "../utils/formatters"
+import SearchBar from "../components/SearchBar"
+import { useCity } from "../context/CityContext"
+import { colors } from "../styles/theme"
+import { globalStyles } from "../styles/globalStyles"
 
 export default function AirScreen() {
   const { city, locationReady } = useCity()
@@ -52,7 +54,7 @@ export default function AirScreen() {
   if (loading) {
     return (
       <SafeAreaView style={styles.centered}>
-        <ActivityIndicator size="large" color="#0000ff" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     )
   }
@@ -60,7 +62,7 @@ export default function AirScreen() {
   if (error) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.error}>{error}</Text>
+        <Text style={globalStyles.error}>{error}</Text>
       </SafeAreaView>
     )
   }
@@ -72,7 +74,7 @@ export default function AirScreen() {
       <SearchBar />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#1e90ff']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
       >
 
         <View style={styles.card}>
@@ -85,7 +87,7 @@ export default function AirScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Components (μg/m³)</Text>
+          <Text style={globalStyles.cardTitle}>Components (μg/m³)</Text>
           <Text style={styles.detail}>CO: {air?.components.co.toFixed(2)}</Text>
           <Text style={styles.detail}>NO: {air?.components.no.toFixed(2)}</Text>
           <Text style={styles.detail}>NO₂: {air?.components.no2.toFixed(2)}</Text>
@@ -104,16 +106,16 @@ export default function AirScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f0f0f8',
+    backgroundColor: colors.background,
   },
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f0f0f8',
+    backgroundColor: colors.background,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.white,
     borderRadius: 12,
     padding: 16,
     marginHorizontal: 16,
@@ -123,40 +125,30 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1a1a2e',
+    color: colors.textDark,
     marginBottom: 8,
   },
   aqi: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#1e90ff',
+    color: colors.primary,
     textAlign: 'center',
     marginVertical: 8,
   },
   aqiNumber: {
     fontSize: 16,
-    color: '#555',
+    color: colors.textGray,
     textAlign: 'center',
   },
   updated: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textGrayLight,
     textAlign: 'center',
     marginTop: 8,
   },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1a1a2e',
-    marginBottom: 8,
-  },
   detail: {
     fontSize: 14,
-    color: '#333',
+    color: colors.textGray,
     marginBottom: 6,
-  },
-  error: {
-    color: 'red',
-    fontSize: 16,
   },
 })

@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons'
 import HomeScreen from '../screens/HomeScreen'
 import ForecastScreen from '../screens/ForecastScreen'
 import AirScreen from '../screens/AirScreen'
+import { colors } from '../styles/theme'
 
 const Tab = createBottomTabNavigator()
 
@@ -24,8 +25,8 @@ export default function TabNavigator() {
 
                     return <Ionicons name={iconName} size={size} color={color} />
                 },
-                tabBarActiveTintColor: '#1e90ff',
-                tabBarInactiveTintColor: '#999',
+                tabBarActiveTintColor: colors.primary,
+                tabBarInactiveTintColor: colors.textGrayLight,
             })}
         >
             <Tab.Screen name="Home" component={HomeScreen} />

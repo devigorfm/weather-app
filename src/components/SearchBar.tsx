@@ -1,6 +1,7 @@
 import { View, TextInput, TouchableOpacity, Text, StyleSheet } from "react-native"
 import { useState } from "react"
 import { useCity } from "../context/CityContext"
+import { colors } from "../styles/theme"
 
 export default function SearchBar() {
     const [input, setInput] = useState('')
@@ -20,7 +21,7 @@ export default function SearchBar() {
                 onChangeText={setInput}
                 onSubmitEditing={handleSearch}
                 placeholder="Enter City Name"
-                placeholderTextColor="#999"
+                placeholderTextColor={colors.textGrayLight}
                 returnKeyType="search"
             />
             <TouchableOpacity style={styles.button} onPress={handleSearch}>
@@ -39,21 +40,21 @@ const styles = StyleSheet.create({
     },
     input: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: colors.white,
         borderRadius: 8,
         paddingHorizontal: 12,
         paddingVertical: 10,
         fontSize: 15,
-        color: '#333',
+        color: colors.textGray,
     },
     button: {
-        backgroundColor: '#1e90ff',
+        backgroundColor: colors.primary,
         borderRadius: 8,
         paddingHorizontal: 16,
         justifyContent: 'center',
     },
     buttonText: {
-        color: '#fff',
+        color: colors.white,
         fontWeight: 'bold',
         fontSize: 14,
     }

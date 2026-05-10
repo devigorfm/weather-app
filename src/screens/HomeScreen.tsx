@@ -6,6 +6,8 @@ import { WeatherData } from '../types/weather'
 import { formatTimestamp, formatWindDirection } from '../utils/formatters'
 import SearchBar from '../components/SearchBar'
 import { useCity } from '../context/CityContext'
+import { colors } from '../styles/theme'
+import { globalStyles } from '../styles/globalStyles'
 
 export default function HomeScreen() {
   const { city, locationReady } = useCity()
@@ -46,26 +48,27 @@ export default function HomeScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView>
-        <ActivityIndicator size="large" color="#1e90ff" />
+      <SafeAreaView style={globalStyles.centered}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     )
   }
 
   if (error) {
     return (
-      <SafeAreaView style={styles.centered}>
-        <Text style={styles.error}>{error}</Text>
+      <SafeAreaView style={globalStyles.centered}>
+        <Text style={globalStyles.error}>{error}</Text>
       </SafeAreaView>
     )
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={globalStyles.container}>
       <SearchBar />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#1e90ff']} />}
+        contentContainerStyle={{ paddingBottom: 48 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
       >
 
         <View style={styles.header}>
@@ -77,33 +80,33 @@ export default function HomeScreen() {
           <Text style={styles.description}>{data?.weather[0].description}</Text>
         </View>
 
-        <View style={styles.card}>
+        <View style={globalStyles.card}>
           <Text style={styles.temp}>{Math.round(data?.main.temp ?? 0)}°C</Text>
           <Text style={styles.feelsLike}>Sensation {Math.round(data?.main.feels_like ?? 0)}°C</Text>
           <Text style={styles.minMax}>Min {Math.round(data?.main.temp_min ?? 0)}°C / Max {Math.round(data?.main.temp_max ?? 0)}°C</Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Details</Text>
-          <Text style={styles.detail}>Humidity: {data?.main.humidity}%</Text>
-          <Text style={styles.detail}>Pressure: {data?.main.pressure} hPa</Text>
-          <Text style={styles.detail}>Visibility: {(data?.visibility ?? 0) / 1000} km</Text>
-          <Text style={styles.detail}>Clouds: {data?.clouds.all}%</Text>
-          <Text style={styles.detail}>Sea Pressure: {data?.main.sea_level} hPa</Text>
-          <Text style={styles.detail}>Ground Pressure: {data?.main.grnd_level} hPa</Text>
+        <View style={globalStyles.card}>
+          <Text style={globalStyles.cardTitle}>Details</Text>
+          <Text style={globalStyles.detail}>Humidity: {data?.main.humidity}%</Text>
+          <Text style={globalStyles.detail}>Pressure: {data?.main.pressure} hPa</Text>
+          <Text style={globalStyles.detail}>Visibility: {(data?.visibility ?? 0) / 1000} km</Text>
+          <Text style={globalStyles.detail}>Clouds: {data?.clouds.all}%</Text>
+          <Text style={globalStyles.detail}>Sea Pressure: {data?.main.sea_level} hPa</Text>
+          <Text style={globalStyles.detail}>Ground Pressure: {data?.main.grnd_level} hPa</Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Wind</Text>
-          <Text style={styles.detail}>Speed: {data?.wind.speed} m/s</Text>
-          <Text style={styles.detail}>Direction: {formatWindDirection(data?.wind.deg ?? 0)}</Text>
+        <View style={globalStyles.card}>
+          <Text style={globalStyles.cardTitle}>Wind</Text>
+          <Text style={globalStyles.detail}>Speed: {data?.wind.speed} m/s</Text>
+          <Text style={globalStyles.detail}>Direction: {formatWindDirection(data?.wind.deg ?? 0)}</Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Sun</Text>
-          <Text style={styles.detail}>Sunrise: {formatTimestamp(data?.sys.sunrise ?? 0, data?.timezone ?? 0)}</Text>
-          <Text style={styles.detail}>Sunset: {formatTimestamp(data?.sys.sunset ?? 0, data?.timezone ?? 0)}</Text>
-          <Text style={styles.detail}>Updated: {formatTimestamp(data?.dt ?? 0, data?.timezone ?? 0)}</Text>
+        <View style={globalStyles.card}>
+          <Text style={globalStyles.cardTitle}>Sun</Text>
+          <Text style={globalStyles.detail}>Sunrise: {formatTimestamp(data?.sys.sunrise ?? 0, data?.timezone ?? 0)}</Text>
+          <Text style={globalStyles.detail}>Sunset: {formatTimestamp(data?.sys.sunset ?? 0, data?.timezone ?? 0)}</Text>
+          <Text style={globalStyles.detail}>Updated: {formatTimestamp(data?.dt ?? 0, data?.timezone ?? 0)}</Text>
         </View>
 
       </ScrollView>
@@ -112,71 +115,40 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f0f4f8',
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f0f4f8',
-  },
   header: {
     alignItems: 'center',
-    padding: 24,
+    paddingVertical: 36,
+    paddingHorizontal: 24,
   },
   city: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: 'bold',
-    color: '#1a1a2e',
+    color: colors.white,
   },
   icon: {
     width: 100,
     height: 100,
   },
   description: {
-    fontSize: 18,
-    color: '#555',
-    textTransform: 'capitalize',
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginHorizontal: 16,
-    marginBottom: 16,
-  },
-  cardTitle: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1a1a2e',
-    marginBottom: 8,
+    color: colors.white,
+    textTransform: 'capitalize',
   },
   temp: {
     fontSize: 64,
     fontWeight: 'bold',
-    color: '#1e90ff',
+    color: colors.primary,
     textAlign: 'center',
   },
   feelsLike: {
     fontSize: 16,
-    color: '#555',
+    color: colors.textGray,
     textAlign: 'center',
   },
   minMax: {
     fontSize: 14,
-    color: '#888',
+    color: colors.textGrayMedium,
     textAlign: 'center',
     marginTop: 4,
-  },
-  detail: {
-    fontSize: 15,
-    color: '#333',
-    marginBottom: 6,
-  },
-  error: {
-    color: 'red',
-    fontSize: 18,
   },
 })

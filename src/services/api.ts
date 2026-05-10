@@ -6,7 +6,7 @@ const GEO_URL = 'https://api.openweathermap.org/geo/1.0'
 
 export async function getCurrentWeather(city: string): Promise<WeatherData> {
     const response = await fetch(
-        `${BASE_URL}/weather?q=${city}&appid=${API_KEY}&units=metric&lang=pt_br`
+        `${BASE_URL}/weather?q=${city}&appid=${API_KEY}&units=metric`
     )
 
     if (!response.ok) {
@@ -18,7 +18,7 @@ export async function getCurrentWeather(city: string): Promise<WeatherData> {
 
 export async function getForecast(city: string): Promise<ForecastData> {
     const response = await fetch(
-        `${BASE_URL}/forecast?q=${city}&appid=${API_KEY}&units=metric&lang=pt_br`
+        `${BASE_URL}/forecast?q=${city}&appid=${API_KEY}&units=metric`
     )
 
     if (!response.ok) {

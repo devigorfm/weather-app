@@ -6,6 +6,8 @@ import { ForecastData, ForecastItem } from "../types/weather"
 import { formatDate, formatHour, groupByDay } from "../utils/formatters"
 import SearchBar from "../components/SearchBar"
 import { useCity } from "../context/CityContext"
+import { colors } from "../styles/theme"
+import { globalStyles } from "../styles/globalStyles"
 
 export default function ForecastScreen() {
     const { city, locationReady } = useCity()
@@ -46,16 +48,16 @@ export default function ForecastScreen() {
 
     if (loading) {
         return (
-            <SafeAreaView>
-                <ActivityIndicator size="large" color="#1e90ff" />
+            <SafeAreaView style={globalStyles.centered}>
+                <ActivityIndicator size="large" color={colors.primary} />
             </SafeAreaView>
         )
     }
 
     if (error) {
         return (
-            <SafeAreaView style={styles.centered}>
-                <Text style={styles.error}>{error}</Text>
+            <SafeAreaView style={globalStyles.centered}>
+                <Text style={globalStyles.error}>{error}</Text>
             </SafeAreaView>
         )
     }
@@ -64,27 +66,31 @@ export default function ForecastScreen() {
     const days = Object.keys(grouped)
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={globalStyles.container}>
             <SearchBar />
             <FlatList
                 data={days}
                 keyExtractor={(date) => date}
                 showsVerticalScrollIndicator={false}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#1e90ff']} />}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
                 renderItem={({ item: date }) => (
                     <View style={styles.dayContainer}>
                         <Text style={styles.dayTitle}>{formatDate(date)}</Text>
                         {grouped[date].map((item: ForecastItem) => (
-                            <View key={item.dt} style={styles.row}>
-                                <Text style={styles.hour}>{formatHour(item.dt_txt)}</Text>
-                                <Image
-                                    source={{ uri: `https://openweathermap.org/img/wn/${item.weather[0].icon}.png` }}
-                                    style={styles.icon}
-                                />
-                                <Text style={styles.temp}>{Math.round(item.main.temp)}°C</Text>
-                                <Text style={styles.detail}>{item.weather[0].description}</Text>
-                                <Text style={styles.detail}>{item.wind.speed} m/s</Text>
-                                {item.rain && <Text style={styles.rain}>Rain: {item.rain['3h']} mm</Text>}
+                            <View key={item.dt} style={styles.itemContainer}>
+                                <View style={styles.row}>
+                                    <Text style={styles.hour}>{formatHour(item.dt_txt)}</Text>
+                                    <Image
+                                        source={{ uri: `https://openweathermap.org/img/wn/${item.weather[0].icon}.png` }}
+                                        style={styles.icon}
+                                    />
+                                    <Text style={styles.temp}>{Math.round(item.main.temp)}°C</Text>
+                                    <Text style={styles.detail}>{item.weather[0].description}</Text>
+                                    <Text style={styles.detail}>{item.wind.speed} m/s</Text>
+                                </View>
+                                {item.rain && (
+                                    <Text style={styles.rain}>Rain: {item.rain['3h']} mm</Text>
+                                )}
                             </View>
                         ))}
                     </View>
@@ -95,18 +101,8 @@ export default function ForecastScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#f0f8ff',
-    },
-    centered: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#f0f8ff',
-    },
     dayContainer: {
-        backgroundColor: '#fff',
+        backgroundColor: colors.white,
         borderRadius: 12,
         padding: 16,
         marginHorizontal: 16,
@@ -116,7 +112,7 @@ const styles = StyleSheet.create({
     dayTitle: {
         fontSize: 18,
         fontWeight: 'bold',
-        color: '#1a1a2e',
+        color: colors.textDark,
         marginBottom: 10,
         textTransform: 'capitalize',
     },
@@ -124,36 +120,35 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: 6,
+    },
+    itemContainer: {
         borderBottomWidth: 1,
-        borderBottomColor: '#f0f4f8',
+        borderBottomColor: colors.border,
     },
     hour: {
         width: 45,
         fontSize: 14,
-        color: '#555',
+        color: colors.textGray,
     },
     icon: {
         width: 36,
         height: 36,
-        color: '#555',
     },
     temp: {
         width: 55,
         fontSize: 14,
         fontWeight: 'bold',
-        color: '#1e90ff',
+        color: colors.primary,
     },
     detail: {
         fontSize: 13,
-        color: '#555',
+        color: colors.textGray,
         marginRight: 8,
     },
     rain: {
         fontSize: 13,
-        color: '#1e90ff',
-    },
-    error: {
-        color: 'red',
-        fontSize: 16,
+        color: colors.primary,
+        paddingLeft: 45,
+        paddingBottom: 6,
     },
 })
