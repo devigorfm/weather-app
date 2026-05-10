@@ -8,6 +8,7 @@ import SearchBar from '../components/SearchBar'
 import { useCity } from '../context/CityContext'
 import { colors } from '../styles/theme'
 import { globalStyles } from '../styles/globalStyles'
+import ErrorCard from '../components/ErrorCard'
 
 export default function HomeScreen() {
   const { city, locationReady } = useCity()
@@ -54,62 +55,59 @@ export default function HomeScreen() {
     )
   }
 
-  if (error) {
-    return (
-      <SafeAreaView style={globalStyles.centered}>
-        <Text style={globalStyles.error}>{error}</Text>
-      </SafeAreaView>
-    )
-  }
 
   return (
     <SafeAreaView style={globalStyles.container}>
       <SearchBar />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 48 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
-      >
+      {error ? (
+        <ErrorCard />
+      ) : (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 48 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
+        >
 
-        <View style={styles.header}>
-          <Text style={styles.city}>{data?.name}, {data?.sys.country}</Text>
-          <Image
-            source={{ uri: `https://openweathermap.org/img/wn/${data?.weather[0].icon}@2x.png` }}
-            style={styles.icon}
-          />
-          <Text style={styles.description}>{data?.weather[0].description}</Text>
-        </View>
+          <View style={styles.header}>
+            <Text style={styles.city}>{data?.name}, {data?.sys.country}</Text>
+            <Image
+              source={{ uri: `https://openweathermap.org/img/wn/${data?.weather[0].icon}@2x.png` }}
+              style={styles.icon}
+            />
+            <Text style={styles.description}>{data?.weather[0].description}</Text>
+          </View>
 
-        <View style={globalStyles.card}>
-          <Text style={styles.temp}>{Math.round(data?.main.temp ?? 0)}°C</Text>
-          <Text style={styles.feelsLike}>Sensation {Math.round(data?.main.feels_like ?? 0)}°C</Text>
-          <Text style={styles.minMax}>Min {Math.round(data?.main.temp_min ?? 0)}°C / Max {Math.round(data?.main.temp_max ?? 0)}°C</Text>
-        </View>
+          <View style={globalStyles.card}>
+            <Text style={styles.temp}>{Math.round(data?.main.temp ?? 0)}°C</Text>
+            <Text style={styles.feelsLike}>Sensation {Math.round(data?.main.feels_like ?? 0)}°C</Text>
+            <Text style={styles.minMax}>Min {Math.round(data?.main.temp_min ?? 0)}°C / Max {Math.round(data?.main.temp_max ?? 0)}°C</Text>
+          </View>
 
-        <View style={globalStyles.card}>
-          <Text style={globalStyles.cardTitle}>Weather Details</Text>
-          <Text style={globalStyles.detail}>Humidity: {data?.main.humidity}%</Text>
-          <Text style={globalStyles.detail}>Pressure: {data?.main.pressure} hPa</Text>
-          <Text style={globalStyles.detail}>Visibility: {(data?.visibility ?? 0) / 1000} km</Text>
-          <Text style={globalStyles.detail}>Clouds: {data?.clouds.all}%</Text>
-          <Text style={globalStyles.detail}>Sea Pressure: {data?.main.sea_level} hPa</Text>
-          <Text style={globalStyles.detail}>Ground Pressure: {data?.main.grnd_level} hPa</Text>
-        </View>
+          <View style={globalStyles.card}>
+            <Text style={globalStyles.cardTitle}>Weather Details</Text>
+            <Text style={globalStyles.detail}>Humidity: {data?.main.humidity}%</Text>
+            <Text style={globalStyles.detail}>Pressure: {data?.main.pressure} hPa</Text>
+            <Text style={globalStyles.detail}>Visibility: {(data?.visibility ?? 0) / 1000} km</Text>
+            <Text style={globalStyles.detail}>Clouds: {data?.clouds.all}%</Text>
+            <Text style={globalStyles.detail}>Sea Pressure: {data?.main.sea_level} hPa</Text>
+            <Text style={globalStyles.detail}>Ground Pressure: {data?.main.grnd_level} hPa</Text>
+          </View>
 
-        <View style={globalStyles.card}>
-          <Text style={globalStyles.cardTitle}>Wind Details</Text>
-          <Text style={globalStyles.detail}>Speed: {data?.wind.speed} m/s</Text>
-          <Text style={globalStyles.detail}>Direction: {formatWindDirection(data?.wind.deg ?? 0)}</Text>
-        </View>
+          <View style={globalStyles.card}>
+            <Text style={globalStyles.cardTitle}>Wind Details</Text>
+            <Text style={globalStyles.detail}>Speed: {data?.wind.speed} m/s</Text>
+            <Text style={globalStyles.detail}>Direction: {formatWindDirection(data?.wind.deg ?? 0)}</Text>
+          </View>
 
-        <View style={globalStyles.card}>
-          <Text style={globalStyles.cardTitle}>Sun Details</Text>
-          <Text style={globalStyles.detail}>Sunrise: {formatTimestamp(data?.sys.sunrise ?? 0, data?.timezone ?? 0)}</Text>
-          <Text style={globalStyles.detail}>Sunset: {formatTimestamp(data?.sys.sunset ?? 0, data?.timezone ?? 0)}</Text>
-          <Text style={globalStyles.detail}>Updated: {formatTimestamp(data?.dt ?? 0, data?.timezone ?? 0)}</Text>
-        </View>
+          <View style={globalStyles.card}>
+            <Text style={globalStyles.cardTitle}>Sun Details</Text>
+            <Text style={globalStyles.detail}>Sunrise: {formatTimestamp(data?.sys.sunrise ?? 0, data?.timezone ?? 0)}</Text>
+            <Text style={globalStyles.detail}>Sunset: {formatTimestamp(data?.sys.sunset ?? 0, data?.timezone ?? 0)}</Text>
+            <Text style={globalStyles.detail}>Updated: {formatTimestamp(data?.dt ?? 0, data?.timezone ?? 0)}</Text>
+          </View>
 
-      </ScrollView>
+        </ScrollView>
+      )}
     </SafeAreaView>
   )
 }

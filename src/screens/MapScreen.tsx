@@ -7,6 +7,7 @@ import { colors } from "../styles/theme"
 import { globalStyles } from "../styles/globalStyles"
 import { getCurrentWeather } from "../services/api"
 import SearchBar from "../components/SearchBar"
+import ErrorCard from "../components/ErrorCard"
 
 const LAYERS = [
     { key: 'precipitation_new', label: 'Rain' },
@@ -53,41 +54,37 @@ export default function MapScreen() {
         )
     }
 
-    if (error || !region) {
-        return (
-            <SafeAreaView style={globalStyles.centered}>
-                <Text style={globalStyles.error}>{error ?? 'Could not load map'}</Text>
-            </SafeAreaView>
-        )
-    }
-
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
             <SearchBar />
-            <View style={styles.mapContainer}>
-                <MapView style={styles.map} region={region}>
-                    <UrlTile
-                        urlTemplate={`https://tile.openweathermap.org/map/${activeLayer}/{z}/{x}/{y}.png?appid=${process.env.EXPO_PUBLIC_API_KEY}`}
-                        zIndex={1}
-                        opacity={0.9}
-                        flipY={false}
-                        maximumZ={19}
-                    />
-                </MapView>
-                <View style={styles.layerSelector}>
-                    {LAYERS.map(layer => (
-                        <TouchableOpacity
-                            key={layer.key}
-                            style={[styles.button, activeLayer === layer.key && styles.activeButton]}
-                            onPress={() => setActiveLayer(layer.key)}
-                        >
-                            <Text style={[styles.buttonText, activeLayer === layer.key && styles.activeButtonText]}>
-                                {layer.label}
-                            </Text>
-                        </TouchableOpacity>
-                    ))}
+            {(error || !region) ? (
+                <ErrorCard />
+            ) : (
+                <View style={styles.mapContainer}>
+                    <MapView style={styles.map} region={region}>
+                        <UrlTile
+                            urlTemplate={`https://tile.openweathermap.org/map/${activeLayer}/{z}/{x}/{y}.png?appid=${process.env.EXPO_PUBLIC_API_KEY}`}
+                            zIndex={1}
+                            opacity={0.9}
+                            flipY={false}
+                            maximumZ={19}
+                        />
+                    </MapView>
+                    <View style={styles.layerSelector}>
+                        {LAYERS.map(layer => (
+                            <TouchableOpacity
+                                key={layer.key}
+                                style={[styles.button, activeLayer === layer.key && styles.activeButton]}
+                                onPress={() => setActiveLayer(layer.key)}
+                            >
+                                <Text style={[styles.buttonText, activeLayer === layer.key && styles.activeButtonText]}>
+                                    {layer.label}
+                                </Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
                 </View>
-            </View>
+            )}
         </SafeAreaView>
     )
 }

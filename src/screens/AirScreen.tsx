@@ -8,6 +8,7 @@ import SearchBar from "../components/SearchBar"
 import { useCity } from "../context/CityContext"
 import { colors } from "../styles/theme"
 import { globalStyles } from "../styles/globalStyles"
+import ErrorCard from "../components/ErrorCard"
 
 export default function AirScreen() {
   const { city, locationReady } = useCity()
@@ -59,46 +60,42 @@ export default function AirScreen() {
     )
   }
 
-  if (error) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text style={globalStyles.error}>{error}</Text>
-      </SafeAreaView>
-    )
-  }
-
   const air = airData?.list[0]
 
   return (
     <SafeAreaView style={styles.container}>
       <SearchBar />
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
-      >
+      {error ? (
+        <ErrorCard />
+      ) : (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
+        >
 
-        <View style={styles.card}>
-          <Text style={styles.title}>Air Quality Index</Text>
-          <Text style={styles.aqi}>{formatAqi(air?.main.aqi ?? 1)}</Text>
-          <Text style={styles.aqiNumber}>AQI: {air?.main.aqi}</Text>
-          <Text style={styles.updated}>
-            Updated: {formatTimestamp(air?.dt ?? 0, weatherData?.timezone ?? 0)}
-          </Text>
-        </View>
+          <View style={styles.card}>
+            <Text style={styles.title}>Air Quality Index</Text>
+            <Text style={styles.aqi}>{formatAqi(air?.main.aqi ?? 1)}</Text>
+            <Text style={styles.aqiNumber}>AQI: {air?.main.aqi}</Text>
+            <Text style={styles.updated}>
+              Updated: {formatTimestamp(air?.dt ?? 0, weatherData?.timezone ?? 0)}
+            </Text>
+          </View>
 
-        <View style={styles.card}>
-          <Text style={globalStyles.cardTitle}>Components (μg/m³)</Text>
-          <Text style={styles.detail}>CO: {air?.components.co.toFixed(2)}</Text>
-          <Text style={styles.detail}>NO: {air?.components.no.toFixed(2)}</Text>
-          <Text style={styles.detail}>NO₂: {air?.components.no2.toFixed(2)}</Text>
-          <Text style={styles.detail}>O₃: {air?.components.o3.toFixed(2)}</Text>
-          <Text style={styles.detail}>SO₂: {air?.components.so2.toFixed(2)}</Text>
-          <Text style={styles.detail}>PM2.5: {air?.components.pm2_5.toFixed(2)}</Text>
-          <Text style={styles.detail}>PM10: {air?.components.pm10.toFixed(2)}</Text>
-          <Text style={styles.detail}>NH₃: {air?.components.nh3.toFixed(2)}</Text>
-        </View>
+          <View style={styles.card}>
+            <Text style={globalStyles.cardTitle}>Components (μg/m³)</Text>
+            <Text style={styles.detail}>CO: {air?.components.co.toFixed(2)}</Text>
+            <Text style={styles.detail}>NO: {air?.components.no.toFixed(2)}</Text>
+            <Text style={styles.detail}>NO₂: {air?.components.no2.toFixed(2)}</Text>
+            <Text style={styles.detail}>O₃: {air?.components.o3.toFixed(2)}</Text>
+            <Text style={styles.detail}>SO₂: {air?.components.so2.toFixed(2)}</Text>
+            <Text style={styles.detail}>PM2.5: {air?.components.pm2_5.toFixed(2)}</Text>
+            <Text style={styles.detail}>PM10: {air?.components.pm10.toFixed(2)}</Text>
+            <Text style={styles.detail}>NH₃: {air?.components.nh3.toFixed(2)}</Text>
+          </View>
 
-      </ScrollView>
+        </ScrollView>
+      )}
     </SafeAreaView>
   )
 }

@@ -8,6 +8,7 @@ import SearchBar from "../components/SearchBar"
 import { useCity } from "../context/CityContext"
 import { colors } from "../styles/theme"
 import { globalStyles } from "../styles/globalStyles"
+import ErrorCard from "../components/ErrorCard"
 
 export default function ForecastScreen() {
     const { city, locationReady } = useCity()
@@ -54,48 +55,44 @@ export default function ForecastScreen() {
         )
     }
 
-    if (error) {
-        return (
-            <SafeAreaView style={globalStyles.centered}>
-                <Text style={globalStyles.error}>{error}</Text>
-            </SafeAreaView>
-        )
-    }
-
     const grouped = groupByDay(data?.list ?? [])
     const days = Object.keys(grouped)
 
     return (
         <SafeAreaView style={globalStyles.container}>
             <SearchBar />
-            <FlatList
-                data={days}
-                keyExtractor={(date) => date}
-                showsVerticalScrollIndicator={false}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
-                renderItem={({ item: date }) => (
-                    <View style={styles.dayContainer}>
-                        <Text style={styles.dayTitle}>{formatDate(date)}</Text>
-                        {grouped[date].map((item: ForecastItem) => (
-                            <View key={item.dt} style={styles.itemContainer}>
-                                <View style={styles.row}>
-                                    <Text style={styles.hour}>{formatHour(item.dt_txt)}</Text>
-                                    <Image
-                                        source={{ uri: `https://openweathermap.org/img/wn/${item.weather[0].icon}.png` }}
-                                        style={styles.icon}
-                                    />
-                                    <Text style={styles.temp}>{Math.round(item.main.temp)}°C</Text>
-                                    <Text style={styles.detail}>{item.weather[0].description}</Text>
-                                    <Text style={styles.detail}>{item.wind.speed} m/s</Text>
+            {error ? (
+                <ErrorCard />
+            ) : (
+                <FlatList
+                    data={days}
+                    keyExtractor={(date) => date}
+                    showsVerticalScrollIndicator={false}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} />}
+                    renderItem={({ item: date }) => (
+                        <View style={styles.dayContainer}>
+                            <Text style={styles.dayTitle}>{formatDate(date)}</Text>
+                            {grouped[date].map((item: ForecastItem) => (
+                                <View key={item.dt} style={styles.itemContainer}>
+                                    <View style={styles.row}>
+                                        <Text style={styles.hour}>{formatHour(item.dt_txt)}</Text>
+                                        <Image
+                                            source={{ uri: `https://openweathermap.org/img/wn/${item.weather[0].icon}.png` }}
+                                            style={styles.icon}
+                                        />
+                                        <Text style={styles.temp}>{Math.round(item.main.temp)}°C</Text>
+                                        <Text style={styles.detail}>{item.weather[0].description}</Text>
+                                        <Text style={styles.detail}>{item.wind.speed} m/s</Text>
+                                    </View>
+                                    {item.rain && (
+                                        <Text style={styles.rain}>Rain: {item.rain['3h']} mm</Text>
+                                    )}
                                 </View>
-                                {item.rain && (
-                                    <Text style={styles.rain}>Rain: {item.rain['3h']} mm</Text>
-                                )}
-                            </View>
-                        ))}
-                    </View>
-                )}
-            />
+                            ))}
+                        </View>
+                    )}
+                />
+            )}
         </SafeAreaView>
     )
 }
